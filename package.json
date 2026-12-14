@@ -1,0 +1,16 @@
+{
+  "name": "orbit-permit",
+  "version": "1.0.0",
+  "description": "**A spending permit your AI agent cannot exceed — enforced by a Stellar smart contract.**",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "stellar-hd-wallet": "^2.0.2"
+  }
+}

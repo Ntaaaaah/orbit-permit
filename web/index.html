@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Permit — spending permits for AI agents on Stellar</title>
+<style>
+  :root{--cream:#f7efdc;--paper:#fffaf0;--ink:#2e2a20;--vermilion:#c8401f;--oxide:#2f6b4f;--brass:#a87b2a}
+  *{box-sizing:border-box} body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--ink)}
+  header{position:relative} header img{width:100%;height:340px;object-fit:cover;display:block}
+  .title{position:absolute;left:32px;bottom:24px;background:rgba(255,250,240,.92);border:2px solid var(--brass);padding:14px 22px;max-width:560px}
+  .title h1{margin:0;font-size:40px;letter-spacing:.5px} .title p{margin:6px 0 0;font-style:italic}
+  main{max-width:980px;margin:28px auto;padding:0 20px 60px}
+  .book{background:var(--paper);border:1px solid #d8c9a3;box-shadow:0 10px 30px rgba(90,70,30,.18);padding:28px 32px}
+  h2{color:var(--oxide);border-bottom:2px solid var(--vermilion);padding-bottom:6px}
+  .row{display:flex;gap:16px;flex-wrap:wrap} .card{flex:1 1 260px;border:1px dashed var(--brass);padding:16px;background:#fffdf6}
+  .stamp{display:inline-block;border:3px solid var(--vermilion);color:var(--vermilion);font-weight:bold;
+    padding:4px 14px;transform:rotate(-4deg);letter-spacing:2px;text-transform:uppercase}
+  .stamp.ok{border-color:var(--oxide);color:var(--oxide)}
+  code{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all}
+  button{background:var(--oxide);color:#fff;border:0;padding:12px 20px;font-family:inherit;font-size:16px;cursor:pointer}
+  button:hover{background:var(--vermilion)}
+  #log{white-space:pre-wrap;background:#2e2a20;color:#f7efdc;padding:16px;font-family:ui-monospace,monospace;font-size:13px;min-height:90px}
+  footer{font-style:italic;color:#6b5f45;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/media-generation-painterly-raster-illustration-0-c99ecb7e-eeb3-40e2-b523-70b02edb4231.webp" alt="Painterly interstellar permit booklet with vermilion stamp">
+  <div class="title"><h1>Orbit Permit</h1>
+  <p>A spending permit your AI agent cannot exceed — enforced by a Stellar smart contract.</p></div>
+</header>
+<main><div class="book">
+  <h2>The permit</h2>
+  <div class="row">
+    <div class="card"><h3>Per-call cap</h3><p id="percall">—</p></div>
+    <div class="card"><h3>Daily cap</h3><p id="daily">—</p></div>
+    <div class="card"><h3>Allowed endpoints</h3><p id="endpoints">—</p></div>
+  </div>
+  <p>Contract (Stellar testnet): <code id="contract">loading…</code></p>
+  <p>Agent: <code id="agent">loading…</code></p>
+
+  <h2>Live demo — paid API, guarded by the permit</h2>
+  <p>The agent buys a weather report from a paid API (HTTP 402 / x402 style).
+     Before paying, it must get the contract's stamp. Watch the second,
+     over-limit purchase get refused on-chain.</p>
+  <p><button id="buy">Agent: buy weather report</button>
+     <button id="buybig">Agent: try to overspend</button></p>
+  <p><span class="stamp ok" id="stamp1">awaiting first stamp</span>
+     <span class="stamp" id="stamp2">over-limit test pending</span></p>
+  <div id="log">Permit office open.</div>
+  <footer>Testnet only. A permit is a spending limit, not a guarantee about the API you pay.</footer>
+</div></main>
+<script>
+const log = m => { document.getElementById('log').textContent += "\n" + m; };
+fetch('demo.json').then(r=>r.json()).then(d=>{
+  document.getElementById('contract').textContent = d.contract_id;
+  document.getElementById('agent').textContent = d.agent;
+  document.getElementById('percall').textContent = d.per_call_cap + ' units';
+  document.getElementById('daily').textContent = d.daily_cap + ' units';
+  document.getElementById('endpoints').textContent = d.endpoints.join(', ');
+  if (d.approved_tx) { document.getElementById('stamp1').textContent='APPROVED on-chain';
+    log('Approved spend tx: ' + d.approved_tx); }
+  if (d.rejected_tx) { document.getElementById('stamp2').textContent='OVER LIMIT — refused';
+    log('Over-limit attempt tx: ' + d.rejected_tx); }
+}).catch(()=>log('demo.json not generated yet — run scripts/demo.sh'));
+async function buy(amount, stampId){
+  log('Agent requests paid API… server answers HTTP 402 Payment Required.');
+  const r = await fetch('/api/weather?amount=' + amount).catch(()=>null);
+  if(!r){ log('Demo server offline. Start it with: node scripts/paid-api.js'); return; }
+  const j = await r.json();
+  log(JSON.stringify(j, null, 2));
+  if(j.stamp) document.getElementById(stampId).textContent = j.stamp;
+}
+document.getElementById('buy').onclick = ()=>buy(100,'stamp1');
+document.getElementById('buybig').onclick = ()=>buy(100,'stamp2');
+</script>
+</body>
+</html>

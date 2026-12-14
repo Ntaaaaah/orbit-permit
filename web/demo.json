@@ -1,0 +1,17 @@
+{
+  "contract_id": "CCSYVEFBGY27ZCUMWNMPG2CFVBYGUPRYQ4CQF633VCIUDNYE5DBJSYDV",
+  "owner": "GCIQLZGZUOZ442RKSIFGR2LG3LTVCRGL4JLEKGBUNYCQAQ3J2DK7SPQY",
+  "agent": "GCKMRTWMIJMAMBPZ7NA5UKISZ2XZMQJVZBD73V3NTODOKK7N2OXNHRDU",
+  "agent_identity": "orbit-agent",
+  "per_call_cap": 100,
+  "daily_cap": 150,
+  "endpoints": [
+    "https://api.example.com/weather"
+  ],
+  "deploy_tx": "df540614aefdfdee91ee59ee8a857ca0bc2d395dd1018c5323003860f276f08d",
+  "issue_tx": "85a86ae2f19a837bf772f1e7002cb32c077269df2d48ba79208a580aa4913d0d",
+  "approved_tx": "50623179f8bc55495a23b1e98428e5adbbcddbfc3808b5d4bdcc80b2dc20e4a9",
+  "rejected_tx": "222e5a2d4ff0fc50eee4d1d3ac14e543e15a62f25ee41fa3c7ed74c0e6e9bf1f",
+  "rejected_status": "FAILED",
+  "network": "stellar:testnet"
+}
